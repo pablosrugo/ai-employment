@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI & Software Sector Employment — Supply & Demand Analysis</title>
+<meta name="description" content="Interactive Econ 101 supply & demand analysis of AI's impact on software sector employment. Explore how productivity gains, substitution, and TAM expansion affect junior vs senior roles across devs, sales, and G&A.">
+
+<!-- Open Graph / Social sharing -->
+<meta property="og:title" content="AI & Software Sector Employment — S&D Analysis">
+<meta property="og:description" content="Interactive supply & demand charts showing AI's impact on software jobs. Adjust productivity and TAM assumptions, see real-world data citations.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Supply-and-demand.svg/1200px-Supply-and-demand.svg.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI & Software Sector Employment — S&D Analysis">
+<meta name="twitter:description" content="Interactive Econ 101 charts: how AI reshapes software employment across roles, seniority levels, and time horizons.">
+
+<!-- Inline favicon -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { font-family: 'Georgia', 'Times New Roman', serif; background: #fafaf7; color: #1a1a1a; padding: 24px; max-width: 1400px; margin: 0 auto; }
+
+  /* ===== HEADER ===== */
+  .header { margin-bottom: 24px; }
+  h1 { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+  .subtitle { font-size: 15px; color: #666; margin-bottom: 0; }
+  .byline { font-size: 12px; color: #999; margin-top: 6px; }
+  .byline a { color: #2980b9; text-decoration: none; }
+  .byline a:hover { text-decoration: underline; }
+
+  /* ===== CONTROLS ===== */
+  .controls-wrapper { position: sticky; top: 0; z-index: 100; background: #fafaf7; padding: 8px 0 0; margin-bottom: 8px; }
+  .controls { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 14px 20px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .control-group { display: flex; align-items: center; gap: 8px; }
+  .control-group label { font-size: 13px; font-weight: 600; color: #444; white-space: nowrap; }
+  .control-group input[type=range] { width: 160px; height: 6px; -webkit-appearance: none; appearance: none; background: #ddd; border-radius: 3px; outline: none; }
+  .control-group input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #333; cursor: pointer; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+  .control-group input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #333; cursor: pointer; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+  .control-group .val { font-size: 14px; font-weight: 700; color: #2a6; min-width: 32px; }
+  .view-toggle { display: flex; gap: 0; margin-left: auto; }
+  .view-toggle button { padding: 6px 14px; font-size: 12px; border: 1px solid #bbb; background: #fff; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+  .view-toggle button:first-child { border-radius: 4px 0 0 4px; }
+  .view-toggle button:last-child { border-radius: 0 4px 4px 0; }
+  .view-toggle button.active { background: #333; color: #fff; border-color: #333; }
+  .view-toggle button:hover:not(.active) { background: #f5f5f5; }
+
+  .slider-rationale { font-size: 12px; color: #666; line-height: 1.55; margin-top: 6px; padding: 10px 14px; background: #f8f8f5; border-left: 3px solid #2a6; border-radius: 0 6px 6px 0; }
+  .slider-rationale a { color: #2980b9; text-decoration: none; }
+  .slider-rationale a:hover { text-decoration: underline; }
+
+  /* ===== SECTIONS ===== */
+  .section-title { font-size: 20px; font-weight: 700; margin: 36px 0 4px; border-bottom: 2px solid #1a1a1a; padding-bottom: 4px; }
+  .section-sub { font-size: 13px; color: #666; margin-bottom: 16px; }
+
+  /* ===== CHART CONTAINERS ===== */
+  .chart-row { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+  .chart-container { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 16px; flex: 1; min-width: 280px; transition: box-shadow 0.2s; }
+  .chart-container:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .chart-container h3 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .chart-container .chart-desc { font-size: 11px; color: #888; margin-bottom: 10px; }
+  .chart-explainer { font-size: 12px; color: #555; line-height: 1.5; margin-top: 8px; padding-top: 8px; border-top: 1px solid #eee; }
+  .chart-explainer a { color: #2980b9; text-decoration: none; }
+  .chart-explainer a:hover { text-decoration: underline; }
+
+  /* ===== BADGES ===== */
+  .effect-badge { display: flex; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .effect-badge .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 3px; letter-spacing: 0.3px; }
+  .effect-badge .tag-down { background: #fdecea; color: #c0392b; }
+  .effect-badge .tag-up { background: #e8f8f0; color: #1e8449; }
+  .effect-badge .tag-flat { background: #f0f0f0; color: #666; }
+
+  canvas { width: 100% !important; height: auto !important; display: block; }
+
+  /* ===== ROLES ===== */
+  .role-header { font-size: 16px; font-weight: 700; margin: 20px 0 4px; color: #1a1a1a; }
+  .role-sub { font-size: 12px; color: #777; margin-bottom: 10px; }
+
+  .side-by-side-row { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  .side-by-side-row .chart-container { min-width: 240px; }
+
+  /* ===== NARRATIVE ===== */
+  .narrative { background: #f5f5f0; border-left: 3px solid #333; padding: 14px 18px; margin: 8px 0 20px; font-size: 13px; line-height: 1.6; color: #444; border-radius: 0 6px 6px 0; }
+  .narrative strong { color: #1a1a1a; }
+
+  /* ===== LEGEND ===== */
+  .legend { display: flex; gap: 20px; flex-wrap: wrap; padding: 10px 0; margin: 4px 0 12px; font-size: 12px; color: #555; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-swatch { width: 24px; height: 3px; border-radius: 2px; }
+
+  /* ===== FOOTER ===== */
+  .site-footer { margin-top: 48px; padding: 20px 0; border-top: 1px solid #ddd; font-size: 12px; color: #999; line-height: 1.6; }
+  .site-footer a { color: #2980b9; text-decoration: none; }
+  .site-footer a:hover { text-decoration: underline; }
+  .footer-cols { display: flex; gap: 40px; flex-wrap: wrap; }
+  .footer-col { flex: 1; min-width: 200px; }
+  .footer-col h4 { font-size: 12px; font-weight: 700; color: #555; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .hidden { display: none !important; }
+
+  /* ===== MOBILE ===== */
+  @media (max-width: 768px) {
+    body { padding: 12px; }
+    h1 { font-size: 22px; }
+    .controls { padding: 10px 14px; gap: 12px; }
+    .control-group label { font-size: 11px; }
+    .control-group input[type=range] { width: 120px; }
+    .view-toggle { margin-left: 0; width: 100%; justify-content: center; }
+    .side-by-side-row { flex-direction: column; }
+    .side-by-side-row .chart-container { min-width: 100%; }
+    .chart-row { flex-direction: column; }
+    .chart-container { min-width: 100%; }
+    .section-title { font-size: 18px; }
+    .slider-rationale { font-size: 11px; }
+    .footer-cols { flex-direction: column; gap: 20px; }
+  }
+
+  @media (max-width: 480px) {
+    .controls { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .control-group { width: 100%; justify-content: space-between; }
+    .control-group input[type=range] { flex: 1; }
+  }
+
+  /* ===== PRINT ===== */
+  @media print {
+    .controls-wrapper { position: static; }
+    .view-toggle { display: none; }
+    body { padding: 0; }
+    .chart-container { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>AI & Software Sector Employment</h1>
+  <p class="subtitle">Supply & Demand Analysis — Short, Medium & Long Run</p>
+  <p class="byline">Interactive model with research-backed assumptions. Adjust the sliders to explore different scenarios.</p>
+</div>
+
+<div class="controls-wrapper">
+  <div class="controls">
+    <div class="control-group">
+      <label>Long-run TAM multiplier:</label>
+      <input type="range" id="tamSlider" min="1" max="10" step="0.5" value="3.5">
+      <span class="val" id="tamVal">3.5×</span>
+    </div>
+    <div class="control-group">
+      <label>AI productivity multiplier:</label>
+      <input type="range" id="prodSlider" min="1" max="5" step="0.5" value="3">
+      <span class="val" id="prodVal">3×</span>
+    </div>
+    <div class="view-toggle">
+      <button id="btnOverlaid" onclick="setView('overlaid')">Overlaid</button>
+      <button id="btnSideBySide" class="active" onclick="setView('sidebyside')">Side-by-Side</button>
+    </div>
+  </div>
+  <div class="slider-rationale">
+    <strong>Why 3× productivity:</strong> <a href="https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/" target="_blank">GitHub Copilot studies</a> show developers complete tasks 55% faster today (&asymp;1.5×). <a href="https://www.mckinsey.com/capabilities/mckinsey-technology/our-insights/measuring-ai-in-software-development-interview-with-jellyfish-ceo-andrew-lau" target="_blank">McKinsey</a> finds teams with high AI adoption see 2× or greater gains. As agentic AI compounds on top of copilots — writing, testing, deploying, and iterating autonomously — a long-run 3× multiplier reflects the ceiling of current trajectories before organizational friction caps further gains.<br>
+    <strong>Why 3.5× TAM:</strong> The global SaaS market is on a baseline 2× trajectory by 2030 (<a href="https://www.grandviewresearch.com/industry-analysis/saas-market-report" target="_blank">Grand View Research</a>: $399B&rarr;$819B). On top of that, <a href="https://www.goldmansachs.com/insights/articles/generative-ai-could-raise-global-gdp-by-7-percent" target="_blank">Goldman Sachs</a> estimates AI adds $7T to global GDP, and <a href="https://www.bain.com/insights/ais-trillion-dollar-opportunity-tech-report-2024/" target="_blank">Bain</a> projects AI hardware/software TAM growing 40&ndash;55% annually. AI-native SaaS replaces not just other software but manual services, consulting, and BPO — expanding the addressable market well beyond organic growth. A 3.5× multiplier captures organic growth plus AI-driven market creation.
+  </div>
+</div>
+
+<!-- Legend -->
+<div class="legend">
+  <div class="legend-item"><span class="legend-swatch" style="background:#888"></span> Pre-AI baseline (S₀, D₀)</div>
+  <div class="legend-item"><span class="legend-swatch" style="background:#d35400"></span> Short run</div>
+  <div class="legend-item"><span class="legend-swatch" style="background:#2980b9"></span> Medium run</div>
+  <div class="legend-item"><span class="legend-swatch" style="background:#27ae60"></span> Long run</div>
+</div>
+
+<!-- ============ MICRO: LABOR MARKETS ============ -->
+<div class="section-title">Micro — Labor Markets</div>
+<p class="section-sub">Junior and senior roles react differently. AI substitutes routine/junior work more aggressively, while senior roles retain more complementary value.</p>
+
+<!-- ===== SOFTWARE DEVELOPERS ===== -->
+<div class="role-header">Software Developers</div>
+<div class="role-sub">AI writes code directly — strong substitution for junior tasks, complementary for senior architectural/system design work.</div>
+
+<!-- Side-by-side (default) -->
+<div id="sbs-dev-jr" class="side-by-side-row">
+  <div class="chart-container"><h3>Jr Devs — Short Run</h3><canvas id="c-devjr-short"></canvas><div class="chart-explainer" id="exp-devjr-short"></div></div>
+  <div class="chart-container"><h3>Jr Devs — Medium Run</h3><canvas id="c-devjr-med"></canvas><div class="chart-explainer" id="exp-devjr-med"></div></div>
+  <div class="chart-container"><h3>Jr Devs — Long Run</h3><canvas id="c-devjr-long"></canvas><div class="chart-explainer" id="exp-devjr-long"></div></div>
+</div>
+<div id="sbs-dev-sr" class="side-by-side-row">
+  <div class="chart-container"><h3>Sr Devs — Short Run</h3><canvas id="c-devsr-short"></canvas><div class="chart-explainer" id="exp-devsr-short"></div></div>
+  <div class="chart-container"><h3>Sr Devs — Medium Run</h3><canvas id="c-devsr-med"></canvas><div class="chart-explainer" id="exp-devsr-med"></div></div>
+  <div class="chart-container"><h3>Sr Devs — Long Run</h3><canvas id="c-devsr-long"></canvas><div class="chart-explainer" id="exp-devsr-long"></div></div>
+</div>
+
+<!-- Overlaid -->
+<div id="ovl-dev" class="chart-row hidden">
+  <div class="chart-container"><h3>Junior Developers</h3><canvas id="c-devjr-overlay"></canvas><div class="chart-explainer" id="exp-devjr-overlay"></div></div>
+  <div class="chart-container"><h3>Senior Developers</h3><canvas id="c-devsr-overlay"></canvas><div class="chart-explainer" id="exp-devsr-overlay"></div></div>
+</div>
+
+<!-- ===== SALES & GTM ===== -->
+<div class="role-header">Sales & GTM</div>
+<div class="role-sub">AI augments prospecting and demos but can't replace relationship-selling. Junior SDRs face more substitution; senior AEs benefit from a bigger market.</div>
+
+<div id="sbs-sales-jr" class="side-by-side-row">
+  <div class="chart-container"><h3>Jr Sales (SDR/BDR) — Short Run</h3><canvas id="c-salesjr-short"></canvas><div class="chart-explainer" id="exp-salesjr-short"></div></div>
+  <div class="chart-container"><h3>Jr Sales (SDR/BDR) — Medium Run</h3><canvas id="c-salesjr-med"></canvas><div class="chart-explainer" id="exp-salesjr-med"></div></div>
+  <div class="chart-container"><h3>Jr Sales (SDR/BDR) — Long Run</h3><canvas id="c-salesjr-long"></canvas><div class="chart-explainer" id="exp-salesjr-long"></div></div>
+</div>
+<div id="sbs-sales-sr" class="side-by-side-row">
+  <div class="chart-container"><h3>Sr Sales (AE/VP) — Short Run</h3><canvas id="c-salessr-short"></canvas><div class="chart-explainer" id="exp-salessr-short"></div></div>
+  <div class="chart-container"><h3>Sr Sales (AE/VP) — Medium Run</h3><canvas id="c-salessr-med"></canvas><div class="chart-explainer" id="exp-salessr-med"></div></div>
+  <div class="chart-container"><h3>Sr Sales (AE/VP) — Long Run</h3><canvas id="c-salessr-long"></canvas><div class="chart-explainer" id="exp-salessr-long"></div></div>
+</div>
+
+<div id="ovl-sales" class="chart-row hidden">
+  <div class="chart-container"><h3>Junior Sales (SDR/BDR)</h3><canvas id="c-salesjr-overlay"></canvas><div class="chart-explainer" id="exp-salesjr-overlay"></div></div>
+  <div class="chart-container"><h3>Senior Sales (AE/VP)</h3><canvas id="c-salessr-overlay"></canvas><div class="chart-explainer" id="exp-salessr-overlay"></div></div>
+</div>
+
+<!-- ===== G&A ===== -->
+<div class="role-header">G&A (Finance, HR, Ops)</div>
+<div class="role-sub">Process-heavy back-office work is highly automatable. Junior roles (data entry, payroll, coordination) are almost entirely substituted; senior roles (strategy, compliance judgment) retain value but need fewer reports.</div>
+
+<div id="sbs-ga-jr" class="side-by-side-row">
+  <div class="chart-container"><h3>Jr G&amp;A — Short Run</h3><canvas id="c-gajr-short"></canvas><div class="chart-explainer" id="exp-gajr-short"></div></div>
+  <div class="chart-container"><h3>Jr G&amp;A — Medium Run</h3><canvas id="c-gajr-med"></canvas><div class="chart-explainer" id="exp-gajr-med"></div></div>
+  <div class="chart-container"><h3>Jr G&amp;A — Long Run</h3><canvas id="c-gajr-long"></canvas><div class="chart-explainer" id="exp-gajr-long"></div></div>
+</div>
+<div id="sbs-ga-sr" class="side-by-side-row">
+  <div class="chart-container"><h3>Sr G&amp;A — Short Run</h3><canvas id="c-gasr-short"></canvas><div class="chart-explainer" id="exp-gasr-short"></div></div>
+  <div class="chart-container"><h3>Sr G&amp;A — Medium Run</h3><canvas id="c-gasr-med"></canvas><div class="chart-explainer" id="exp-gasr-med"></div></div>
+  <div class="chart-container"><h3>Sr G&amp;A — Long Run</h3><canvas id="c-gasr-long"></canvas><div class="chart-explainer" id="exp-gasr-long"></div></div>
+</div>
+
+<div id="ovl-ga" class="chart-row hidden">
+  <div class="chart-container"><h3>Junior G&amp;A</h3><canvas id="c-gajr-overlay"></canvas><div class="chart-explainer" id="exp-gajr-overlay"></div></div>
+  <div class="chart-container"><h3>Senior G&amp;A</h3><canvas id="c-gasr-overlay"></canvas><div class="chart-explainer" id="exp-gasr-overlay"></div></div>
+</div>
+
+<!-- ============ MICRO: PRODUCT MARKET ============ -->
+<div class="section-title">Micro — SaaS Product Market</div>
+<p class="section-sub">The shift from tools (data viz, storage, workflows) to outcomes (AI-native products that deliver results).</p>
+
+<div id="sbs-saas" class="side-by-side-row">
+  <div class="chart-container"><h3>Short Run</h3><canvas id="c-saas-short"></canvas><div class="chart-explainer" id="exp-saas-short"></div></div>
+  <div class="chart-container"><h3>Medium Run</h3><canvas id="c-saas-med"></canvas><div class="chart-explainer" id="exp-saas-med"></div></div>
+  <div class="chart-container"><h3>Long Run</h3><canvas id="c-saas-long"></canvas><div class="chart-explainer" id="exp-saas-long"></div></div>
+</div>
+
+<div id="ovl-saas" class="chart-row hidden">
+  <div class="chart-container" style="max-width: 520px;">
+    <h3>SaaS Market — All Periods</h3>
+    <canvas id="c-saas-overlay"></canvas>
+    <div class="chart-explainer" id="exp-saas-overlay"></div>
+  </div>
+</div>
+
+<!-- ============ MACRO: AGGREGATE LABOR ============ -->
+<div class="section-title">Macro — Aggregate Software Sector Employment</div>
+<p class="section-sub">Total labor demand and supply across the entire software industry — the net effect of all role-level shifts.</p>
+
+<div id="sbs-agg" class="side-by-side-row">
+  <div class="chart-container"><h3>Short Run</h3><canvas id="c-agg-short"></canvas><div class="chart-explainer" id="exp-agg-short"></div></div>
+  <div class="chart-container"><h3>Medium Run</h3><canvas id="c-agg-med"></canvas><div class="chart-explainer" id="exp-agg-med"></div></div>
+  <div class="chart-container"><h3>Long Run</h3><canvas id="c-agg-long"></canvas><div class="chart-explainer" id="exp-agg-long"></div></div>
+</div>
+
+<div id="ovl-agg" class="chart-row hidden">
+  <div class="chart-container" style="max-width: 520px;">
+    <h3>Aggregate Software Labor — All Periods</h3>
+    <canvas id="c-agg-overlay"></canvas>
+    <div class="chart-explainer" id="exp-agg-overlay"></div>
+  </div>
+</div>
+
+<!-- ============ NARRATIVE ============ -->
+<div class="section-title">Economic Narrative</div>
+<div class="narrative" id="narrative"></div>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="footer-cols">
+    <div class="footer-col">
+      <h4>Methodology</h4>
+      <p>Classical Econ 101 supply &amp; demand framework. Each role's labor demand shift is the net of three forces: MRPL boost (productivity raises marginal revenue product &rarr; demand RIGHT), substitution (AI replaces tasks &rarr; demand LEFT), and TAM expansion (bigger market &rarr; demand RIGHT). Slider values use log&#8322; scaling to model diminishing returns. Shifts are clamped to &plusmn;0.33 to keep equilibria visible.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Key Sources</h4>
+      <p>
+        <a href="https://ravio.com/blog/early-career-hiring" target="_blank">Ravio 2025 Hiring Data</a> &middot;
+        <a href="https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/" target="_blank">GitHub Copilot Research</a> &middot;
+        <a href="https://www.mckinsey.com/capabilities/mckinsey-technology/our-insights/measuring-ai-in-software-development-interview-with-jellyfish-ceo-andrew-lau" target="_blank">McKinsey AI Productivity</a> &middot;
+        <a href="https://www.goldmansachs.com/insights/articles/generative-ai-could-raise-global-gdp-by-7-percent" target="_blank">Goldman Sachs AI/GDP</a> &middot;
+        <a href="https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm" target="_blank">BLS Occupational Outlook</a> &middot;
+        <a href="https://www.grandviewresearch.com/industry-analysis/saas-market-report" target="_blank">Grand View Research</a>
+      </p>
+    </div>
+    <div class="footer-col">
+      <h4>About</h4>
+      <p>This is an interactive thought exercise, not investment advice. The model is intentionally simplified — real labor markets have frictions, information asymmetries, and institutional factors not captured here. All data citations are from 2024&ndash;2025 research. Built Feb 2026.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ========== CONFIG ==========
+let TAM = 3.5;
+let PROD = 3;
+let currentView = 'sidebyside';
+
+const COLORS = {
+  preAI: '#888',
+  short: '#d35400',
+  med: '#2980b9',
+  long: '#27ae60',
+  axis: '#333',
+};
+
+// ========== DRAWING UTILITIES ==========
+function drawLine(ctx, x1, y1, x2, y2, color, width, dash) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width || 2;
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawDot(ctx, x, y, color, r) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, r || 5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawLabel(ctx, text, x, y, color, size, align) {
+  ctx.fillStyle = color || '#333';
+  ctx.font = (size || 11) + 'px Georgia';
+  ctx.textAlign = align || 'left';
+  ctx.fillText(text, x, y);
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color) {
+  const headLen = 8;
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - headLen * Math.cos(angle - 0.4), y2 - headLen * Math.sin(angle - 0.4));
+  ctx.lineTo(x2 - headLen * Math.cos(angle + 0.4), y2 - headLen * Math.sin(angle + 0.4));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+// ========== CANVAS & CHART COORDS ==========
+function setupCanvas(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const w = rect.width || 340;
+  const h = w * 0.85;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  canvas.style.height = h + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { ctx, w, h };
+}
+
+function chartCoords(w, h) {
+  const pad = { l: 44, r: 20, t: 16, b: 36 };
+  return {
+    pad,
+    cx: (frac) => pad.l + frac * (w - pad.l - pad.r),
+    cy: (frac) => pad.t + (1 - frac) * (h - pad.t - pad.b),
+  };
+}
+
+function drawAxes(ctx, w, h, xLabel, yLabel) {
+  const c = chartCoords(w, h);
+  drawLine(ctx, c.pad.l, c.cy(0), c.cx(1), c.cy(0), COLORS.axis, 1.5);
+  drawLine(ctx, c.pad.l, c.cy(0), c.pad.l, c.cy(1), COLORS.axis, 1.5);
+  drawLabel(ctx, xLabel || 'Quantity', c.cx(0.5), h - 4, '#555', 11, 'center');
+  ctx.save();
+  ctx.translate(14, c.cy(0.5));
+  ctx.rotate(-Math.PI / 2);
+  drawLabel(ctx, yLabel || 'Price', 0, 0, '#555', 11, 'center');
+  ctx.restore();
+}
+
+function beginClip(ctx, w, h) {
+  const c = chartCoords(w, h);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(c.pad.l, c.cy(1), c.cx(1) - c.pad.l, c.cy(0) - c.cy(1));
+  ctx.clip();
+}
+
+function endClip(ctx) {
+  ctx.restore();
+}
+
+function drawSDCurve(ctx, w, h, shift, color, dash, label, isSupply) {
+  const c = chartCoords(w, h);
+  const s = shift || 0;
+  if (isSupply) {
+    drawLine(ctx, c.cx(0.05 + s), c.cy(0.1), c.cx(0.85 + s), c.cy(0.9), color, 2.2, dash);
+    if (label) drawLabel(ctx, label, c.cx(0.85 + s) + 3, c.cy(0.9) - 4, color, 10);
+  } else {
+    drawLine(ctx, c.cx(0.05 + s), c.cy(0.9), c.cx(0.85 + s), c.cy(0.1), color, 2.2, dash);
+    if (label) drawLabel(ctx, label, c.cx(0.85 + s) + 3, c.cy(0.1) + 12, color, 10);
+  }
+}
+
+function getIntersection(dShift, sShift) {
+  const x = (0.9 + dShift + sShift) / 2;
+  const y = 0.05 - sShift + x;
+  return { x, y };
+}
+
+function drawEquilibrium(ctx, w, h, dShift, sShift, color, label) {
+  const c = chartCoords(w, h);
+  const eq = getIntersection(dShift, sShift);
+  drawDot(ctx, c.cx(eq.x), c.cy(eq.y), color, 5);
+  drawLine(ctx, c.cx(eq.x), c.cy(eq.y), c.cx(eq.x), c.cy(0), color, 1, [3, 3]);
+  drawLine(ctx, c.cx(eq.x), c.cy(eq.y), c.pad.l, c.cy(eq.y), color, 1, [3, 3]);
+  if (label) {
+    drawLabel(ctx, label, c.cx(eq.x) + 6, c.cy(eq.y) - 8, color, 11, 'left');
+    drawLabel(ctx, 'Q' + label.replace('E', ''), c.cx(eq.x), c.cy(0) + 14, color, 9, 'center');
+    drawLabel(ctx, 'W' + label.replace('E', ''), c.pad.l - 4, c.cy(eq.y) + 4, color, 9, 'right');
+  }
+}
+
+// ========== SHIFT FUNCTIONS (Jr vs Sr) ==========
+//
+// Each role's demand shift is the NET of three forces:
+//   1. MRPL boost (RIGHT): AI makes each remaining worker more productive
+//   2. Substitution (LEFT): AI replaces tasks/roles entirely
+//   3. TAM expansion (RIGHT): The outcomes-based market is larger
+//
+// Net demand shift = +mrpl - substitution + tam
+// Log2 scaling models diminishing returns.
+
+function eff(x) { return Math.log2(Math.max(x, 1.01)); }
+function clamp(v) { return Math.max(-0.33, Math.min(0.33, v)); }
+function clampShifts(obj) {
+  return { d: obj.d.map(clamp), s: obj.s.map(clamp) };
+}
+
+function getDevJrShifts() {
+  const p = eff(PROD), t = eff(TAM);
+  const mrpl  = p * 0.10;
+  const sub   = p * 0.38;
+  return clampShifts({
+    d: [mrpl - sub * 0.85, mrpl - sub * 0.55 + t * 0.05, mrpl - sub * 0.40 + t * 0.10],
+    s: [0.02 * p, 0.01 * p, 0.01 * t]
+  });
+}
+
+function getDevSrShifts() {
+  const p = eff(PROD), t = eff(TAM);
+  const mrpl  = p * 0.25;
+  const sub   = p * 0.08;
+  return clampShifts({
+    d: [mrpl - sub * 0.3, mrpl - sub * 0.15 + t * 0.10, mrpl - sub * 0.05 + t * 0.18],
+    s: [0, 0, 0.02 * t]
+  });
+}
+
+function getSalesJrShifts() {
+  const p = eff(PROD), t = eff(TAM);
+  const mrpl  = p * 0.08;
+  const sub   = p * 0.24;
+  return clampShifts({
+    d: [mrpl - sub * 0.6, mrpl - sub * 0.35 + t * 0.06, mrpl - sub * 0.15 + t * 0.12],
+    s: [0, 0.01, 0.02 * t]
+  });
+}
+
+function getSalesSrShifts() {
+  const p = eff(PROD), t = eff(TAM);
+  const mrpl  = p * 0.20;
+  const sub   = p * 0.03;
+  return clampShifts({
+    d: [mrpl - sub * 0.3 + t * 0.01, mrpl - sub * 0.15 + t * 0.12, mrpl - sub * 0.05 + t * 0.22],
+    s: [0, 0.02, 0.03 * t]
+  });
+}
+
+function getGAJrShifts() {
+  const p = eff(PROD), t = eff(TAM);
+  const mrpl  = p * 0.03;
+  const sub   = p * 0.42;
+  return clampShifts({
+    d: [mrpl - sub * 0.9, mrpl - sub * 0.7 + t * 0.02, mrpl - sub * 0.55 + t * 0.06],
+    s: [0.03 * p, 0.02 * p, 0.005 * t]
+  });
+}
+
+function getGASrShifts() {
+  const p = eff(PROD), t = eff(TAM);
+  const mrpl  = p * 0.14;
+  const sub   = p * 0.20;
+  return clampShifts({
+    d: [mrpl - sub * 0.5, mrpl - sub * 0.3 + t * 0.05, mrpl - sub * 0.15 + t * 0.10],
+    s: [0, 0, 0.01 * t]
+  });
+}
+
+function getSaaSShifts() {
+  const p = eff(PROD), t = eff(TAM);
+  const cost = p * 0.25;
+  return clampShifts({
+    d: [0.02, t * 0.14, t * 0.26],
+    s: [cost * 0.5, cost * 0.7, cost * 0.85 + t * 0.04]
+  });
+}
+
+function getAggShifts() {
+  const fns = [
+    [getDevJrShifts, 0.20], [getDevSrShifts, 0.20],
+    [getSalesJrShifts, 0.10], [getSalesSrShifts, 0.15],
+    [getGAJrShifts, 0.20], [getGASrShifts, 0.15],
+  ];
+  const d = [0, 0, 0], s = [0, 0, 0];
+  fns.forEach(([fn, w]) => {
+    const sh = fn();
+    for (let i = 0; i < 3; i++) { d[i] += sh.d[i] * w; s[i] += sh.s[i] * w; }
+  });
+  return { d, s };
+}
+
+// ========== EXPLAINER TEXT ==========
+const EXPLAINERS = {
+  devjr: [
+    'Substitution overwhelms the MRPL boost. AI replaces most junior coding tasks, so even though remaining juniors are somewhat more productive, firms need far fewer of them. Employment drops sharply; wages fall as displaced juniors compete for fewer roles. <a href="https://ravio.com/blog/early-career-hiring" target="_blank">Ravio (2025)</a> shows entry-level engineering hiring (P1/P2) declined 73% \u2014 the steepest drop among all job levels, consistent with this prediction.',
+    'The MRPL effect stabilizes wages for the juniors who remain \u2014 they\'re meaningfully more productive with AI tools. But headcount recovery is slow because each junior + AI does the work of several pre-AI juniors. TAM expansion starts creating new demand. <a href="https://stackoverflow.blog/2025/12/26/ai-vs-gen-z/" target="_blank">Stanford research</a> finds software developer employment for ages 22\u201325 down ~20% from peak, while <a href="https://newsletter.pragmaticengineer.com/p/state-of-the-tech-market-in-2025" target="_blank">54% of engineering leaders</a> plan to hire fewer juniors thanks to AI copilots.',
+    'TAM growth creates more total software to build, pulling employment partially back. Wages for remaining juniors recover as the role evolves into \u201cAI-augmented dev.\u201d <a href="https://stackoverflow.blog/2025/12/26/ai-vs-gen-z/" target="_blank">Handshake data</a> shows tech internship postings down 30% since 2023 \u2014 the pipeline is structurally narrower, but the survivors command a premium.'
+  ],
+  devsr: [
+    'The MRPL effect dominates. AI is a force multiplier for senior devs \u2014 architecture, system design, and complex debugging all get faster. Each senior dev\'s marginal product rises sharply, bidding up wages. <a href="https://underdog.io/blog/software-engineer-job-market-2025" target="_blank">Underdog.io (2025)</a> shows 50%+ of open roles are now above senior level \u2014 a marked shift from historical patterns, confirming this demand surge.',
+    'Strong MRPL boost + expanding outcomes market = rising wages and rising employment. Companies need experienced engineers to design complex AI-native systems. <a href="https://ravio.com/blog/software-engineer-salary-trends" target="_blank">Ravio salary data</a> shows AI engineers command a 12% salary premium, and <a href="https://www.levels.fyi/blog/ai-engineer-compensation-trends-q3-2025.html" target="_blank">Levels.fyi</a> reports senior AI developers earning $210K\u2013$240K.',
+    'Full TAM expansion plus compounding MRPL. Senior dev demand grows substantially \u2014 the market needs many more systems built. <a href="https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm" target="_blank">BLS</a> projects overall software developer employment growing 15% through 2034, with the growth concentrated in senior and AI-specialist roles.'
+  ],
+  salesjr: [
+    'AI automates the core SDR job \u2014 prospecting, sequencing, scheduling. The substitution effect outweighs the modest MRPL boost. <a href="https://www.saastr.com/the-great-sdr-downsizing-36-of-b2b-companies-cut-sales-development-teams-in-2025/" target="_blank">Emergence Capital (2025)</a> found 36% of B2B SaaS companies decreased SDR/BDR headcount \u2014 the highest cut rate among all sales roles. <a href="https://www.surfe.com/blog/ai-replace/" target="_blank">Industry analysis</a> shows AI now automates 60\u201380% of traditional SDR tasks.',
+    'The expanding market creates more leads and segments to cover. MRPL keeps rising as AI-assisted SDRs become better qualifiers. <a href="https://www.11x.ai/tips/ai-sdr-tools" target="_blank">AI SDR platforms</a> deliver 4\u20137\u00d7 higher conversion rates, meaning the remaining SDRs are far more productive \u2014 but each one replaces several pre-AI headcount.',
+    'A much larger market creates enough volume that junior sales roles partially recover. The role transforms into \u201cAI-assisted qualification specialist.\u201d <a href="https://www.marketsandmarkets.com/AI-sales/the-future-of-ai-sdrs" target="_blank">Markets & Markets</a> projects the AI Sales Assistant market growing from $3.1B to $19.7B by 2034 \u2014 the tooling replaces the person, not the function.'
+  ],
+  salessr: [
+    'AI is a strong complement to senior sellers \u2014 better account research, faster proposals, deeper customer insights. The MRPL boost is large and substitution is minimal. <a href="https://bettsrecruiting.com/blog/top-tech-account-executive-compensation-trends-for-2025/" target="_blank">Betts Recruiting (2025)</a> reports enterprise AE median OTE at $270K \u2014 strong demand is already bidding up compensation.',
+    'The outcomes-based SaaS market opens new enterprise segments. More products \u00d7 more verticals = strong demand for experienced closers. <a href="https://www.saastr.com/the-great-sdr-downsizing-36-of-b2b-companies-cut-sales-development-teams-in-2025/" target="_blank">Emergence Capital data</a> shows the 19% of companies that increased SDR teams are seeing outsized returns \u2014 confirming that human-led complex selling still outperforms.',
+    'With full TAM expansion, senior sales is one of the strongest growth categories. Each AE covers more ground with AI, but the market is so much larger that total headcount grows. Wages rise substantially as AI-augmented AEs close bigger, more complex deals across more verticals.'
+  ],
+  gajr: [
+    'Almost zero MRPL boost because the tasks themselves are replaced, not augmented. Bookkeeping, payroll, data entry, and routine compliance are fully automatable. <a href="https://www.mckinsey.com/mgi/our-research/agents-robots-and-us-skill-partnerships-in-the-age-of-ai" target="_blank">McKinsey (2025)</a> finds 57% of U.S. work hours could be automated with existing technology, with administrative roles classified as \u201cagent-centric.\u201d <a href="https://blog.promptlayer.com/klarna-customer-service-from-ai-first-to-human-hybrid-balance/" target="_blank">Klarna\'s AI assistant</a> handled 2.3M customer service chats/month, replacing hundreds of agents.',
+    'Even as the sector grows, back-office work scales sub-linearly. AI handles the incremental load with near-zero marginal cost. <a href="https://www.cpajournal.com/2025/09/08/how-artificial-intelligence-may-impact-the-accounting-profession" target="_blank">CPA Journal analysis</a> identifies bookkeepers, payroll clerks, and entry-level accounting staff among the fastest-declining occupations.',
+    'Junior G&A remains the most structurally displaced category. The expanded market needs operational support, but AI handles it. <a href="https://www.cpa.com/news/cpacom-issues-2025-ai-accounting-report" target="_blank">CPA.com (2025)</a> reports 30% of tax/accounting firms already implementing AI, climbing to 35% in 2026 \u2014 automation of routine back-office is accelerating, not plateauing.'
+  ],
+  gasr: [
+    'Moderate MRPL boost \u2014 AI gives senior G&A leaders much better analytics, forecasting, and scenario planning. But substitution is meaningful too: fewer direct reports needed. <a href="https://conseroglobal.com/resources/2024-cfo-year-in-review/" target="_blank">Consero Global</a> reports CFO roles are being prioritized for faster operational improvements, tighter working capital management, and exit readiness \u2014 consistent with rising MRPL for strategic finance.',
+    'The MRPL effect strengthens as AI tools mature. Growing companies need financial strategy, regulatory navigation, and people leadership. <a href="https://www.mckinsey.com/mgi/our-research/agents-robots-and-us-skill-partnerships-in-the-age-of-ai" target="_blank">McKinsey</a> finds demand for AI fluency has grown 7\u00d7 in two years \u2014 senior leaders who combine domain expertise with AI adoption are in highest demand.',
+    'At full TAM expansion, more companies means more need for senior operational leaders. Per-company headcount stays lower, but total demand grows. <a href="https://www.cpajournal.com/2025/09/08/how-artificial-intelligence-may-impact-the-accounting-profession" target="_blank">AICPA analysis</a> describes the shift from \u201crecordkeeper to trusted business advisor\u201d \u2014 the role transforms but doesn\'t disappear.'
+  ],
+  saas: [
+    'AI immediately lowers production costs (supply shifts right) as it\'s cheaper and faster to build software. Demand barely moves yet. <a href="https://www.saastr.com/gartner-saas-spend-is-actually-accelerating-will-hit-300-billion-in-2025/" target="_blank">Gartner</a> reports SaaS spending will reach $300B in 2025 with 19.4% YoY growth \u2014 the cost reduction is flowing through while the market digests the tool-to-outcomes transition.',
+    'Outcomes-based products start gaining traction, expanding demand into segments old SaaS couldn\'t reach. <a href="https://www.accio.com/business/saas_trends_gartner" target="_blank">Gartner (2025)</a> finds 35% of SaaS companies already use AI and 42% are planning adoption, while <a href="https://www.accio.com/business/saas_trends_gartner" target="_blank">vertical SaaS</a> is projected to reach $157B by 2025 at 23.9% CAGR \u2014 new categories are emerging rapidly.',
+    'The full TAM expansion materializes. AI-powered outcomes replace manual services, consulting, and BPO \u2014 not just other software. <a href="https://www.verifiedmarketresearch.com/product/artificial-intelligence-saas-market/" target="_blank">Verified Market Research</a> projects the AI SaaS market growing from $71.5B (2024) to $775B (2032) at 38% CAGR. <a href="https://www.grandviewresearch.com/industry-analysis/saas-market-report" target="_blank">Grand View Research</a> forecasts the overall SaaS market doubling to $819B by 2030.'
+  ],
+  agg: [
+    'Net: substitution outweighs the MRPL boost for aggregate headcount \u2014 employment falls. But wages don\'t collapse uniformly: senior/complement roles see increases even as junior/substitute roles see cuts. <a href="https://www.cnbc.com/2025/12/21/ai-job-cuts-amazon-microsoft-and-more-cite-ai-for-2025-layoffs.html" target="_blank">Challenger, Gray & Christmas</a> attributes ~55,000 U.S. layoffs directly to AI in 2025 \u2014 consistent with the short-run net employment decline our model predicts.',
+    'The scale effect and compounding MRPL start offsetting substitution. New products, new markets, and AI-native roles absorb displaced workers. <a href="https://newsletter.pragmaticengineer.com/p/state-of-the-software-engineering-job-market-2026" target="_blank">Pragmatic Engineer (2026)</a> notes entry-level job postings up 47% from their October 2023 trough \u2014 early signs of the partial recovery our model predicts in the medium run.',
+    'Whether total headcount exceeds pre-AI depends on TAM vs. productivity. But average wages almost certainly rise \u2014 each worker produces more value. <a href="https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm" target="_blank">BLS</a> still projects 15% software developer employment growth through 2034 (129,200 openings/year), suggesting the long-run TAM effect ultimately absorbs the productivity shock \u2014 but the composition transforms dramatically.'
+  ]
+};
+
+// ========== RENDER FUNCTIONS ==========
+function renderOverlayChart(canvasId, getShifts, xLabel, yLabel) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const { ctx, w, h } = setupCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+  drawAxes(ctx, w, h, xLabel, yLabel);
+  const shifts = getShifts();
+
+  beginClip(ctx, w, h);
+
+  drawSDCurve(ctx, w, h, 0, COLORS.preAI, null, 'D\u2080', false);
+  drawSDCurve(ctx, w, h, 0, COLORS.preAI, null, 'S\u2080', true);
+  drawEquilibrium(ctx, w, h, 0, 0, COLORS.preAI, 'E\u2080');
+
+  drawSDCurve(ctx, w, h, shifts.d[0], COLORS.short, [6, 3], 'D\u2081', false);
+  if (shifts.s[0] !== 0) drawSDCurve(ctx, w, h, shifts.s[0], COLORS.short, [6, 3], 'S\u2081', true);
+  drawEquilibrium(ctx, w, h, shifts.d[0], shifts.s[0], COLORS.short, 'E\u2081');
+
+  drawSDCurve(ctx, w, h, shifts.d[1], COLORS.med, [4, 4], 'D\u2082', false);
+  if (shifts.s[1] !== 0) drawSDCurve(ctx, w, h, shifts.s[1], COLORS.med, [4, 4], 'S\u2082', true);
+  drawEquilibrium(ctx, w, h, shifts.d[1], shifts.s[1], COLORS.med, 'E\u2082');
+
+  drawSDCurve(ctx, w, h, shifts.d[2], COLORS.long, null, 'D\u2083', false);
+  if (shifts.s[2] !== 0) drawSDCurve(ctx, w, h, shifts.s[2], COLORS.long, null, 'S\u2083', true);
+  drawEquilibrium(ctx, w, h, shifts.d[2], shifts.s[2], COLORS.long, 'E\u2083');
+
+  endClip(ctx);
+}
+
+function renderSingleChart(canvasId, getShifts, periodIdx, xLabel, yLabel) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const { ctx, w, h } = setupCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+  drawAxes(ctx, w, h, xLabel, yLabel);
+  const shifts = getShifts();
+  const colors = [COLORS.short, COLORS.med, COLORS.long];
+  const labels = ['\u2081', '\u2082', '\u2083'];
+  const i = periodIdx;
+
+  beginClip(ctx, w, h);
+
+  drawSDCurve(ctx, w, h, 0, COLORS.preAI, [4, 4], 'D\u2080', false);
+  drawSDCurve(ctx, w, h, 0, COLORS.preAI, [4, 4], 'S\u2080', true);
+  drawEquilibrium(ctx, w, h, 0, 0, COLORS.preAI, 'E\u2080');
+
+  drawSDCurve(ctx, w, h, shifts.d[i], colors[i], null, 'D' + labels[i], false);
+  if (shifts.s[i] !== 0) drawSDCurve(ctx, w, h, shifts.s[i], colors[i], null, 'S' + labels[i], true);
+  drawEquilibrium(ctx, w, h, shifts.d[i], shifts.s[i], colors[i], 'E' + labels[i]);
+
+  endClip(ctx);
+
+  if (Math.abs(shifts.d[i]) > 0.01) {
+    const c = chartCoords(w, h);
+    const baseEq = getIntersection(0, 0);
+    const newEq = getIntersection(shifts.d[i], shifts.s[i]);
+    drawArrow(ctx, c.cx(baseEq.x), c.cy(0) + 22, c.cx(newEq.x), c.cy(0) + 22, colors[i]);
+  }
+}
+
+// ========== UPDATE EXPLAINER TEXT ==========
+function updateExplainers() {
+  const roleKeys = ['devjr', 'devsr', 'salesjr', 'salessr', 'gajr', 'gasr', 'saas', 'agg'];
+  const periods = ['short', 'med', 'long'];
+
+  roleKeys.forEach(key => {
+    periods.forEach((p, i) => {
+      const el = document.getElementById(`exp-${key}-${p}`);
+      if (el) el.innerHTML = EXPLAINERS[key][i];
+    });
+    const ovlEl = document.getElementById(`exp-${key}-overlay`);
+    if (ovlEl) ovlEl.innerHTML = EXPLAINERS[key].join(' ');
+  });
+}
+
+// ========== EFFECT BADGES ==========
+function dirLabel(val, threshold) {
+  if (val > threshold) return ['Up', 'tag-up'];
+  if (val < -threshold) return ['Down', 'tag-down'];
+  return ['Flat', 'tag-flat'];
+}
+
+function updateBadges() {
+  const eqBase = getIntersection(0, 0);
+
+  const laborRoles = [
+    { key: 'devjr', fn: getDevJrShifts },
+    { key: 'devsr', fn: getDevSrShifts },
+    { key: 'salesjr', fn: getSalesJrShifts },
+    { key: 'salessr', fn: getSalesSrShifts },
+    { key: 'gajr', fn: getGAJrShifts },
+    { key: 'gasr', fn: getGASrShifts },
+    { key: 'agg', fn: getAggShifts },
+  ];
+  const periods = ['short', 'med', 'long'];
+
+  laborRoles.forEach(({ key, fn }) => {
+    const sh = fn();
+    periods.forEach((p, i) => {
+      const eq = getIntersection(sh.d[i], sh.s[i]);
+      const qDelta = eq.x - eqBase.x;
+      const wDelta = eq.y - eqBase.y;
+      const [wLabel, wClass] = dirLabel(wDelta, 0.008);
+      const [eLabel, eClass] = dirLabel(qDelta, 0.008);
+      setBadge(`c-${key}-${p}`, `Wages ${wLabel}`, wClass, `Employment ${eLabel}`, eClass);
+    });
+    const allLines = [0,1,2].map(i => {
+      const eq = getIntersection(sh.d[i], sh.s[i]);
+      const [wL, wC] = dirLabel(eq.y - eqBase.y, 0.008);
+      const [eL, eC] = dirLabel(eq.x - eqBase.x, 0.008);
+      const pName = ['Short','Med','Long'][i];
+      return `<span class="tag ${wC}">${pName}: W ${wL}</span><span class="tag ${eC}">Q ${eL}</span>`;
+    });
+    setBadgeHTML(`c-${key}-overlay`, allLines.join(' '));
+  });
+
+  const saasShifts = getSaaSShifts();
+  periods.forEach((p, i) => {
+    const eq = getIntersection(saasShifts.d[i], saasShifts.s[i]);
+    const qDelta = eq.x - eqBase.x;
+    const pDelta = eq.y - eqBase.y;
+    const [pLabel, pClass] = dirLabel(pDelta, 0.008);
+    const [qLabel, qClass] = dirLabel(qDelta, 0.008);
+    setBadge(`c-saas-${p}`, `Price ${pLabel}`, pClass, `Quantity ${qLabel}`, qClass);
+  });
+  const saasOvlLines = [0,1,2].map(i => {
+    const eq = getIntersection(saasShifts.d[i], saasShifts.s[i]);
+    const [pL, pC] = dirLabel(eq.y - eqBase.y, 0.008);
+    const [qL, qC] = dirLabel(eq.x - eqBase.x, 0.008);
+    const pName = ['Short','Med','Long'][i];
+    return `<span class="tag ${pC}">${pName}: P ${pL}</span><span class="tag ${qC}">Q ${qL}</span>`;
+  });
+  setBadgeHTML('c-saas-overlay', saasOvlLines.join(' '));
+}
+
+function setBadge(canvasId, label1, class1, label2, class2) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  let badge = canvas.parentElement.querySelector('.effect-badge');
+  if (!badge) {
+    badge = document.createElement('div');
+    badge.className = 'effect-badge';
+    canvas.parentElement.insertBefore(badge, canvas);
+  }
+  badge.innerHTML = `<span class="tag ${class1}">${label1}</span><span class="tag ${class2}">${label2}</span>`;
+}
+
+function setBadgeHTML(canvasId, html) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  let badge = canvas.parentElement.querySelector('.effect-badge');
+  if (!badge) {
+    badge = document.createElement('div');
+    badge.className = 'effect-badge';
+    canvas.parentElement.insertBefore(badge, canvas);
+  }
+  badge.innerHTML = html;
+}
+
+// ========== RENDER ALL ==========
+function renderAll() {
+  const roles = [
+    { key: 'devjr', fn: getDevJrShifts },
+    { key: 'devsr', fn: getDevSrShifts },
+    { key: 'salesjr', fn: getSalesJrShifts },
+    { key: 'salessr', fn: getSalesSrShifts },
+    { key: 'gajr', fn: getGAJrShifts },
+    { key: 'gasr', fn: getGASrShifts },
+  ];
+
+  roles.forEach(({ key, fn }) => {
+    renderOverlayChart(`c-${key}-overlay`, fn, 'Employment (Q)', 'Wage (W)');
+    renderSingleChart(`c-${key}-short`, fn, 0, 'Employment (Q)', 'Wage (W)');
+    renderSingleChart(`c-${key}-med`, fn, 1, 'Employment (Q)', 'Wage (W)');
+    renderSingleChart(`c-${key}-long`, fn, 2, 'Employment (Q)', 'Wage (W)');
+  });
+
+  renderOverlayChart('c-saas-overlay', getSaaSShifts, 'Quantity of Software', 'Price (P)');
+  renderSingleChart('c-saas-short', getSaaSShifts, 0, 'Quantity of Software', 'Price (P)');
+  renderSingleChart('c-saas-med', getSaaSShifts, 1, 'Quantity of Software', 'Price (P)');
+  renderSingleChart('c-saas-long', getSaaSShifts, 2, 'Quantity of Software', 'Price (P)');
+
+  renderOverlayChart('c-agg-overlay', getAggShifts, 'Total Employment (Q)', 'Avg Wage (W)');
+  renderSingleChart('c-agg-short', getAggShifts, 0, 'Total Employment (Q)', 'Avg Wage (W)');
+  renderSingleChart('c-agg-med', getAggShifts, 1, 'Total Employment (Q)', 'Avg Wage (W)');
+  renderSingleChart('c-agg-long', getAggShifts, 2, 'Total Employment (Q)', 'Avg Wage (W)');
+
+  updateExplainers();
+  updateBadges();
+  updateNarrative();
+}
+
+function updateNarrative() {
+  const aggShifts = getAggShifts();
+  const eqBase = getIntersection(0, 0);
+  const eqShort = getIntersection(aggShifts.d[0], aggShifts.s[0]);
+  const eqMed = getIntersection(aggShifts.d[1], aggShifts.s[1]);
+  const eqLong = getIntersection(aggShifts.d[2], aggShifts.s[2]);
+  const qChange = (eq) => ((eq.x - eqBase.x) / eqBase.x * 100).toFixed(0);
+
+  document.getElementById('narrative').innerHTML = `
+    <strong>Assumptions:</strong> AI delivers a ${PROD}\u00d7 productivity improvement. The long-run TAM expands to ${TAM}\u00d7 pre-AI levels.<br><br>
+    <strong>Three forces on labor demand:</strong> (1) <em>MRPL boost</em> \u2014 each remaining worker is more productive, so their marginal revenue product rises, shifting demand RIGHT and bidding up wages. (2) <em>Substitution</em> \u2014 AI replaces tasks/roles, shifting demand LEFT. (3) <em>TAM expansion</em> \u2014 a bigger market needs more total output, shifting demand RIGHT. The net position of the demand curve is the sum of all three.<br><br>
+    <strong>Short Run:</strong> Substitution outweighs MRPL + TAM for aggregate headcount \u2014 employment ${qChange(eqShort) < 0 ? 'falls' : 'rises'} ~${Math.abs(qChange(eqShort))}%. But wages don\u2019t collapse uniformly: senior complement roles (devs, AEs) see wages <em>rise</em> due to the MRPL boost, while junior substitute roles (SDRs, G&A) see both employment and wages fall.<br><br>
+    <strong>Medium Run:</strong> MRPL compounds as AI tools mature, and the scale effect kicks in via TAM expansion. Employment ${qChange(eqMed) < 0 ? 'is still ' + qChange(eqMed) + '% below' : 'recovers to ' + qChange(eqMed) + '% vs'} pre-AI baseline. Average wages rise as the workforce skews toward higher-productivity roles.<br><br>
+    <strong>Long Run (TAM ${TAM}\u00d7):</strong> Employment ${qChange(eqLong) < 0 ? 'remains below baseline (' + qChange(eqLong) + '%)' : 'exceeds baseline (+' + qChange(eqLong) + '%)'}. Average wages almost certainly rise \u2014 the MRPL effect ensures each remaining worker produces more value. The composition transforms: fewer juniors per senior, new AI-native roles, and the boundary between \u201csoftware\u201d and other industries blurs.<br><br>
+    <strong>Key tension:</strong> Productivity (${PROD}\u00d7) vs. TAM (${TAM}\u00d7). ${TAM > PROD ? 'TAM wins \u2192 net jobs grow. MRPL ensures wages rise across the board.' : TAM < PROD ? 'Productivity dominates \u2192 fewer total jobs, concentrated in junior/process roles. But wages <em>rise</em> for those who remain.' : 'These roughly balance \u2192 total headcount similar, but composition and wages both shift upward.'}
+  `;
+}
+
+// ========== VIEW TOGGLE ==========
+const SBS_IDS = ['sbs-dev-jr','sbs-dev-sr','sbs-sales-jr','sbs-sales-sr','sbs-ga-jr','sbs-ga-sr','sbs-saas','sbs-agg'];
+const OVL_IDS = ['ovl-dev','ovl-sales','ovl-ga','ovl-saas','ovl-agg'];
+
+function setView(v) {
+  currentView = v;
+  document.getElementById('btnOverlaid').classList.toggle('active', v === 'overlaid');
+  document.getElementById('btnSideBySide').classList.toggle('active', v === 'sidebyside');
+  SBS_IDS.forEach(id => document.getElementById(id).classList.toggle('hidden', v !== 'sidebyside'));
+  OVL_IDS.forEach(id => document.getElementById(id).classList.toggle('hidden', v !== 'overlaid'));
+  setTimeout(renderAll, 50);
+}
+
+// ========== SLIDERS ==========
+document.getElementById('tamSlider').addEventListener('input', (e) => {
+  TAM = parseFloat(e.target.value);
+  document.getElementById('tamVal').textContent = TAM + '\u00d7';
+  renderAll();
+});
+document.getElementById('prodSlider').addEventListener('input', (e) => {
+  PROD = parseFloat(e.target.value);
+  document.getElementById('prodVal').textContent = PROD + '\u00d7';
+  renderAll();
+});
+
+// ========== INIT ==========
+window.addEventListener('load', renderAll);
+window.addEventListener('resize', () => { clearTimeout(window._rt); window._rt = setTimeout(renderAll, 150); });
+</script>
+</body>
+</html>
